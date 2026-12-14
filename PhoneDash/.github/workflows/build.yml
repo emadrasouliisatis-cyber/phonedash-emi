@@ -1,0 +1,68 @@
+name: Build IPAs
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16 (still supports iOS 12 for the iPad)
+        run: |
+          XC=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build iPhone app (PhoneDash + screen broadcast extension)
+        run: |
+          set -o pipefail
+          xcodebuild -project PhoneDash.xcodeproj -target PhoneDash \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee phone-build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
+          test -d build/Release-iphoneos/PhoneDash.app
+
+      - name: Build iPad app (PadDash, iOS 12)
+        run: |
+          set -o pipefail
+          xcodebuild -project PhoneDash.xcodeproj -target PadDash \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee pad-build.log | grep -E "error:|BUILD" || true
+          test -d build/Release-iphoneos/PadDash.app
+
+      - name: Package IPA files
+        run: |
+          mkdir -p out
+          for APP in PhoneDash PadDash; do
+            rm -rf Payload
+            mkdir Payload
+            cp -R "build/Release-iphoneos/$APP.app" Payload/
+            zip -qry "out/$APP.ipa" Payload
+          done
+          ls -la out
+
+      - name: Upload IPA files
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhoneDash-IPAs
+          path: out/*.ipa
+
+      - name: Upload build logs (if something failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: "*-build.log"

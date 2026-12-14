@@ -1,0 +1,111 @@
+name: PhoneDash
+options:
+  bundleIdPrefix: com.phonedash
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  PhoneDash:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - PhoneApp
+      - Shared
+    dependencies:
+      - target: PhoneDashBroadcast
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phonedash.phone
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: PhoneApp/Info.plist
+      properties:
+        CFBundleDisplayName: PhoneDash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchStoryboardName: LaunchScreen
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIBackgroundModes:
+          - location
+        NSLocalNetworkUsageDescription: "برای پیدا کردن و اتصال به آیپد در شبکهٔ محلی"
+        NSBonjourServices:
+          - _phonedash._tcp
+          - _pdvideo._tcp
+        NSPhotoLibraryUsageDescription: "برای نمایش عکس‌ها روی آیپد"
+        NSContactsUsageDescription: "برای نمایش مخاطبین و تماس از روی آیپد"
+        NSAppleMusicUsageDescription: "برای کنترل موسیقی از روی آیپد"
+        NSLocationWhenInUseUsageDescription: "برای فعال ماندن اتصال با آیپد هنگام استفاده از نقشه"
+        NSLocationAlwaysAndWhenInUseUsageDescription: "برای فعال ماندن اتصال با آیپد هنگام استفاده از نقشه"
+        LSApplicationQueriesSchemes:
+          - comgooglemaps
+          - waze
+          - maps
+
+  PhoneDashBroadcast:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - BroadcastExt
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phonedash.phone.Broadcast
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: BroadcastExt/Info.plist
+      properties:
+        CFBundleDisplayName: PhoneDash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: "برای ارسال تصویر صفحه به آیپد"
+        NSBonjourServices:
+          - _phonedash._tcp
+          - _pdvideo._tcp
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+
+  PadDash:
+    type: application
+    platform: iOS
+    deploymentTarget: "12.0"
+    sources:
+      - PadApp
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phonedash.pad
+        TARGETED_DEVICE_FAMILY: "2"
+    info:
+      path: PadApp/Info.plist
+      properties:
+        CFBundleDisplayName: PadDash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchStoryboardName: LaunchScreen
+        UIRequiresFullScreen: true
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocalNetworkUsageDescription: "برای اتصال به آیفون"
+        NSBonjourServices:
+          - _phonedash._tcp
+          - _pdvideo._tcp
