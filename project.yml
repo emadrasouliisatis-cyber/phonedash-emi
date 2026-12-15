@@ -1,0 +1,74 @@
+name: PhoneDash
+options:
+  bundleIdPrefix: com.phonedash
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  PhoneDash:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: PhoneApp
+        excludes:
+          - "dashboard.html"
+      - path: PhoneApp/dashboard.html
+        buildPhase: resources
+      - Shared
+    dependencies:
+      - target: PhoneDashBroadcast
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phonedash.phone
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: PhoneApp/Info.plist
+      properties:
+        CFBundleDisplayName: PhoneDash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchStoryboardName: LaunchScreen
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIBackgroundModes:
+          - location
+        NSLocalNetworkUsageDescription: "برای این‌که آیپد بتواند داشبورد را در Safari باز کند"
+        NSPhotoLibraryUsageDescription: "برای نمایش عکس‌ها روی آیپد"
+        NSContactsUsageDescription: "برای نمایش مخاطبین و تماس از روی آیپد"
+        NSAppleMusicUsageDescription: "برای کنترل موسیقی از روی آیپد"
+        NSLocationWhenInUseUsageDescription: "برای فعال ماندن اتصال با آیپد هنگام استفاده از نقشه"
+        NSLocationAlwaysAndWhenInUseUsageDescription: "برای فعال ماندن اتصال با آیپد هنگام استفاده از نقشه"
+        LSApplicationQueriesSchemes:
+          - comgooglemaps
+          - waze
+          - maps
+
+  PhoneDashBroadcast:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - BroadcastExt
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phonedash.phone.Broadcast
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: BroadcastExt/Info.plist
+      properties:
+        CFBundleDisplayName: PhoneDash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: "برای ارسال تصویر صفحه به آیپد"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer

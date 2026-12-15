@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="PhoneDash">
+<title>PhoneDash</title>
+<style>
+* { box-sizing: border-box; -webkit-box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+html, body { margin: 0; height: 100%; background: #0f0f10; color: #fff; overflow: hidden;
+  font-family: -apple-system, "Helvetica Neue", Tahoma, sans-serif; -webkit-user-select: none; -webkit-text-size-adjust: 100%; }
+.flex { display: -webkit-flex; display: flex; }
+#top { position: absolute; top: 0; left: 0; right: 0; height: 48px; padding: 0 18px; background: #1a1a1c;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; font-size: 18px; }
+#top b { font-size: 20px; }
+#status.ok { color: #4cd964; }
+#status.bad { color: #ff9f40; }
+#pages { position: absolute; top: 48px; bottom: 76px; left: 0; right: 0; }
+.page { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.page.active { display: block; }
+#tabs { position: absolute; bottom: 0; left: 0; right: 0; height: 76px; background: #1a1a1c; border-top: 1px solid #2a2a2c; }
+#tabs div { -webkit-flex: 1; flex: 1; text-align: center; line-height: 76px; font-size: 22px; color: #8e8e93; }
+#tabs div.active { color: #40c8fa; font-weight: bold; }
+body.full #top, body.full #tabs, body.full #navBar { display: none; }
+body.full #pages { top: 0; bottom: 0; }
+button { font-family: inherit; border: 0; border-radius: 14px; background: #40c8fa; color: #000;
+  padding: 14px 22px; font-size: 19px; font-weight: bold; margin: 4px; }
+button.ghost { background: #242426; color: #40c8fa; }
+button:active { opacity: 0.6; }
+.dim { color: #9a9a9f; }
+.center { text-align: center; }
+input { font-family: inherit; font-size: 20px; padding: 12px 14px; border-radius: 12px; border: 0;
+  background: #242426; color: #fff; -webkit-appearance: none; }
+
+/* music */
+#music { padding-top: 36px; }
+#art { width: 250px; height: 250px; margin: 0 auto; border-radius: 20px; background-color: #242426; background-position: center; background-size: cover; background-repeat: no-repeat; }
+#mTitle { font-size: 30px; font-weight: bold; margin: 22px 20px 6px; }
+#mArtist { font-size: 20px; min-height: 26px; margin: 0 20px; }
+#bar { direction: ltr; width: 480px; max-width: 90%; height: 6px; background: #2a2a2c; border-radius: 3px; margin: 26px auto 8px; overflow: hidden; }
+#barFill { height: 100%; width: 0; background: #40c8fa; }
+#mTime { font-size: 16px; direction: ltr; }
+#mButtons { margin-top: 26px; direction: ltr; }
+#mButtons button { font-size: 40px; min-width: 110px; padding: 12px 18px; }
+#playBtn { min-width: 150px !important; }
+
+/* photos */
+#photoHead { padding: 12px 16px; }
+#grid { padding: 0 4px; font-size: 0; direction: ltr; }
+.thumb { display: inline-block; width: 16.66%; padding-bottom: 16.66%; background-color: #242426; background-position: center; background-size: cover; background-repeat: no-repeat;
+  border: 2px solid #0f0f10; }
+#viewer { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 10; display: none;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+#viewer.open { display: -webkit-flex; display: flex; }
+#vImg { max-width: 100%; max-height: 100%; }
+#vClose { position: absolute; top: 16px; left: 16px; }
+#vPrev { position: absolute; bottom: 16px; left: 16px; }
+#vNext { position: absolute; bottom: 16px; right: 16px; }
+#vCount { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font-size: 18px; }
+
+/* contacts */
+#cHead { padding: 12px 16px; }
+#cSearch { width: 100%; }
+.row { padding: 16px 20px; border-bottom: 1px solid #222224; }
+.row:active { background: #242426; }
+.row .name { font-size: 22px; }
+.row .phones { font-size: 15px; color: #9a9a9f; margin-top: 4px; direction: ltr; text-align: right; }
+#sheet { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 20; display: none;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+#sheet.open { display: -webkit-flex; display: flex; }
+#sheetBox { background: #1c1c1e; border-radius: 18px; padding: 20px; min-width: 340px; text-align: center; }
+#sheetBox button { display: block; width: 100%; margin: 8px 0; direction: ltr; }
+
+/* navigation */
+#nav { overflow: hidden; }
+#navBar { padding: 10px 14px; -webkit-align-items: center; align-items: center; }
+#dest { -webkit-flex: 1; flex: 1; margin-left: 6px; }
+#navBar button { font-size: 17px; padding: 13px 16px; }
+#mirrorBox { position: absolute; top: 72px; bottom: 0; left: 0; right: 0; background: #000;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+body.full #mirrorBox { top: 0; }
+#mirror { max-width: 100%; max-height: 100%; }
+#mHint { position: absolute; top: 50%; left: 30px; right: 30px; margin-top: -90px; font-size: 20px; line-height: 1.7; }
+
+#toast { position: fixed; bottom: 96px; left: 50%; width: 560px; margin-left: -280px; background: #2c2c2e; color: #fff;
+  border-radius: 14px; padding: 16px 20px; font-size: 18px; text-align: center; z-index: 30; display: none; }
+</style>
+</head>
+<body>
+
+<div id="top" class="flex">
+  <b>PhoneDash</b>
+  <span id="status" class="bad">○ در حال اتصال…</span>
+</div>
+
+<div id="pages">
+
+  <div id="music" class="page center">
+    <div id="art"></div>
+    <div id="mTitle">—</div>
+    <div id="mArtist" class="dim"></div>
+    <div id="bar"><div id="barFill"></div></div>
+    <div id="mTime" class="dim">0:00 / 0:00</div>
+    <div id="mButtons">
+      <button class="ghost" onclick="musicCmd('prev')">⏮</button>
+      <button id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="ghost" onclick="musicCmd('next')">⏭</button>
+    </div>
+    <div style="margin-top: 22px;">
+      <button class="ghost" style="font-size: 18px;" onclick="musicCmd('shuffleAll')">🔀 پخش تصادفی همهٔ آهنگ‌ها</button>
+    </div>
+  </div>
+
+  <div id="photos" class="page">
+    <div id="photoHead" class="flex" style="-webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: center; align-items: center;">
+      <span id="pInfo" class="dim" style="font-size: 18px;"></span>
+      <button class="ghost" onclick="loadPhotos()">تازه‌سازی</button>
+    </div>
+    <div id="grid"></div>
+    <div class="center" style="padding: 16px;">
+      <button id="more" class="ghost" style="display: none;" onclick="morePhotos()">عکس‌های بیشتر</button>
+    </div>
+  </div>
+
+  <div id="contacts" class="page">
+    <div id="cHead" class="flex">
+      <input id="cSearch" type="search" placeholder="جستجوی مخاطب یا شماره" oninput="renderContacts()">
+      <button class="ghost" onclick="loadContacts()">تازه‌سازی</button>
+    </div>
+    <div id="cInfo" class="dim center" style="font-size: 18px; padding: 10px;"></div>
+    <div id="cList"></div>
+    <div class="dim center" style="font-size: 15px; padding: 24px; line-height: 1.7;">
+      با لمس هر مخاطب، آیفون شماره را می‌گیرد. اگر اپ PhoneDash روی آیفون باز نباشد، یک اعلان روی آیفون می‌آید که باید آن را لمس کنید.
+    </div>
+  </div>
+
+  <div id="nav" class="page">
+    <div id="navBar" class="flex">
+      <input id="dest" type="text" placeholder="مقصد (اختیاری) — مثلاً: میدان آزادی تهران">
+      <button onclick="nav('apple')">Apple Maps</button>
+      <button onclick="nav('google')">Google Maps</button>
+      <button onclick="nav('waze')">Waze</button>
+    </div>
+    <div id="mirrorBox" class="flex">
+      <img id="mirror" alt="">
+      <div id="mHint" class="dim center">
+        تصویر صفحهٔ آیفون اینجا نمایش داده می‌شود.<br>
+        در اپ PhoneDash روی آیفون، دکمهٔ گرد را بزنید ← PhoneDash ← Start Broadcast.<br>
+        برای تمام‌صفحه، دو بار روی تصویر بزنید.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="tabs" class="flex">
+  <div id="t-music" onclick="showTab('music')">🎵 موسیقی</div>
+  <div id="t-photos" onclick="showTab('photos')">🖼 عکس‌ها</div>
+  <div id="t-contacts" onclick="showTab('contacts')">📞 تماس</div>
+  <div id="t-nav" onclick="showTab('nav')">🧭 ناوبری</div>
+</div>
+
+<div id="viewer">
+  <img id="vImg" alt="">
+  <button id="vClose" class="ghost" onclick="closeViewer()">✕ بستن</button>
+  <button id="vPrev" class="ghost" onclick="viewerStep(-1)">◀</button>
+  <button id="vNext" class="ghost" onclick="viewerStep(1)">▶</button>
+  <div id="vCount" class="dim"></div>
+</div>
+
+<div id="sheet" onclick="closeSheet()">
+  <div id="sheetBox" onclick="event.stopPropagation()">
+    <div id="sheetTitle" style="font-size: 22px; margin-bottom: 10px;"></div>
+    <div id="sheetButtons"></div>
+    <button class="ghost" onclick="closeSheet()">انصراف</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// Written in old JavaScript (ES5) so it runs in Safari on iOS 9.
+function $(id) { return document.getElementById(id); }
+
+var current = '';
+var online = null;
+
+function setOnline(ok) {
+  if (ok === online) return;
+  online = ok;
+  var s = $('status');
+  s.className = ok ? 'ok' : 'bad';
+  s.textContent = ok ? '● متصل به آیفون' : '○ اتصال به آیفون برقرار نیست';
+}
+
+function api(path, cb) {
+  var x = new XMLHttpRequest();
+  x.open('GET', path, true);
+  x.timeout = 15000;
+  x.onload = function () {
+    setOnline(true);
+    var d = null;
+    try { d = JSON.parse(x.responseText); } catch (e) {}
+    if (cb) cb(d);
+  };
+  x.onerror = x.ontimeout = function () {
+    setOnline(false);
+    if (cb) cb(null);
+  };
+  x.send();
+}
+
+var toastTimer = null;
+function toast(text) {
+  if (!text) return;
+  var t = $('toast');
+  t.textContent = text;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.style.display = 'none'; }, 4500);
+}
+
+function showTab(name) {
+  if (current === name) return;
+  current = name;
+  var names = ['music', 'photos', 'contacts', 'nav'];
+  for (var i = 0; i < names.length; i++) {
+    $(names[i]).className = 'page' + (names[i] === name ? ' active' : '') + (names[i] === 'music' ? ' center' : '');
+    $('t-' + names[i]).className = names[i] === name ? 'active' : '';
+  }
+  if (name === 'photos' && photoIds === null) loadPhotos();
+  if (name === 'contacts' && contacts === null) loadContacts();
+  if (name === 'nav' && !mirrorRunning) mirrorLoop();
+}
+
+// ---------- Music ----------
+var music = { playing: false, pos: 0, dur: 0, itemId: null };
+
+function fmt(t) {
+  if (!t || t < 0) return '0:00';
+  var s = Math.floor(t);
+  var sec = s % 60;
+  return Math.floor(s / 60) + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function drawMusic() {
+  $('playBtn').textContent = music.playing ? '⏸' : '▶';
+  var p = music.dur > 0 ? Math.min(1, Math.max(0, music.pos / music.dur)) : 0;
+  $('barFill').style.width = (p * 100) + '%';
+  $('mTime').textContent = fmt(music.pos) + ' / ' + fmt(music.dur);
+}
+
+function renderMusic(s) {
+  if (!s) return;
+  if (!s.authorized) {
+    $('mTitle').textContent = 'دسترسی به موسیقی داده نشده';
+    $('mArtist').textContent = 'در اپ PhoneDash روی آیفون «دادن دسترسی‌ها» را بزنید';
+  } else {
+    $('mTitle').textContent = s.title || 'چیزی در حال پخش نیست';
+    var parts = [];
+    if (s.artist) parts.push(s.artist);
+    if (s.album) parts.push(s.album);
+    $('mArtist').textContent = parts.join(' — ');
+  }
+  music.playing = s.playing;
+  music.pos = s.position;
+  music.dur = s.duration;
+  if (s.itemId !== music.itemId) {
+    music.itemId = s.itemId;
+    $('art').style.backgroundImage = s.itemId ? 'url("/artwork?id=' + s.itemId + '")' : 'none';
+  }
+  drawMusic();
+}
+
+function pollMusic() { api('/api/music', renderMusic); }
+function musicCmd(c) { api('/api/music?cmd=' + c, renderMusic); }
+function togglePlay() {
+  music.playing = !music.playing;
+  drawMusic();
+  musicCmd('toggle');
+}
+
+setInterval(function () {
+  if (music.playing) { music.pos += 0.5; drawMusic(); }
+}, 500);
+setInterval(pollMusic, 1500);
+
+// ---------- Photos ----------
+var photoIds = null;
+var shownCount = 0;
+var PAGE = 60;
+var viewerIndex = 0;
+
+function photoUrl(id, size) { return '/photo?size=' + size + '&id=' + encodeURIComponent(id); }
+
+function loadPhotos() {
+  $('pInfo').textContent = 'در حال دریافت…';
+  api('/api/photos', function (d) {
+    if (!d) { $('pInfo').textContent = 'اتصال به آیفون برقرار نیست'; return; }
+    if (!d.ok) { $('pInfo').textContent = 'اجازهٔ دسترسی به عکس‌ها در آیفون داده نشده'; photoIds = []; return; }
+    photoIds = d.ids;
+    shownCount = 0;
+    $('grid').innerHTML = '';
+    $('pInfo').textContent = photoIds.length ? (photoIds.length + ' عکس') : 'عکسی پیدا نشد';
+    morePhotos();
+  });
+}
+
+function morePhotos() {
+  var end = Math.min(shownCount + PAGE, photoIds.length);
+  for (var i = shownCount; i < end; i++) {
+    var d = document.createElement('div');
+    d.className = 'thumb';
+    d.style.backgroundImage = 'url("' + photoUrl(photoIds[i], 'thumb') + '")';
+    d.setAttribute('data-i', i);
+    d.onclick = function () { openViewer(parseInt(this.getAttribute('data-i'), 10)); };
+    $('grid').appendChild(d);
+  }
+  shownCount = end;
+  $('more').style.display = shownCount < photoIds.length ? 'inline-block' : 'none';
+}
+
+function openViewer(i) {
+  viewerIndex = i;
+  $('viewer').className = 'open';
+  showViewer();
+}
+function showViewer() {
+  $('vImg').src = photoUrl(photoIds[viewerIndex], 'full');
+  $('vCount').textContent = (viewerIndex + 1) + ' از ' + photoIds.length;
+}
+function viewerStep(n) {
+  var i = viewerIndex + n;
+  if (i < 0 || i >= photoIds.length) return;
+  viewerIndex = i;
+  showViewer();
+}
+function closeViewer() {
+  $('viewer').className = '';
+  $('vImg').src = '';
+}
+
+var touchX = 0;
+$('viewer').addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, false);
+$('viewer').addEventListener('touchend', function (e) {
+  var dx = e.changedTouches[0].clientX - touchX;
+  if (dx < -60) viewerStep(1);
+  else if (dx > 60) viewerStep(-1);
+}, false);
+
+// ---------- Contacts ----------
+var contacts = null;
+
+function loadContacts() {
+  $('cInfo').textContent = 'در حال دریافت…';
+  api('/api/contacts', function (d) {
+    if (!d) { $('cInfo').textContent = 'اتصال به آیفون برقرار نیست'; return; }
+    if (!d.ok) { $('cInfo').textContent = 'اجازهٔ دسترسی به مخاطبین در آیفون داده نشده'; contacts = []; return; }
+    contacts = d.contacts;
+    $('cInfo').textContent = contacts.length ? '' : 'مخاطبی پیدا نشد';
+    renderContacts();
+  });
+}
+
+function renderContacts() {
+  if (!contacts) return;
+  var q = $('cSearch').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+  var list = $('cList');
+  list.innerHTML = '';
+  var count = 0;
+  for (var i = 0; i < contacts.length && count < 400; i++) {
+    var c = contacts[i];
+    var phones = c.phones.join('  ·  ');
+    if (q && c.name.toLowerCase().indexOf(q) < 0 && phones.indexOf(q) < 0) continue;
+    count++;
+    var row = document.createElement('div');
+    row.className = 'row';
+    var n = document.createElement('div');
+    n.className = 'name';
+    n.textContent = c.name;
+    var p = document.createElement('div');
+    p.className = 'phones';
+    p.textContent = phones;
+    row.appendChild(n);
+    row.appendChild(p);
+    row.setAttribute('data-i', i);
+    row.onclick = function () { chooseNumber(contacts[parseInt(this.getAttribute('data-i'), 10)]); };
+    list.appendChild(row);
+  }
+}
+
+function chooseNumber(c) {
+  if (c.phones.length === 1) { call(c, c.phones[0]); return; }
+  $('sheetTitle').textContent = c.name;
+  var box = $('sheetButtons');
+  box.innerHTML = '';
+  for (var i = 0; i < c.phones.length; i++) {
+    var b = document.createElement('button');
+    b.textContent = c.phones[i];
+    b.setAttribute('data-n', c.phones[i]);
+    b.onclick = function () { closeSheet(); call(c, this.getAttribute('data-n')); };
+    box.appendChild(b);
+  }
+  $('sheet').className = 'open';
+}
+function closeSheet() { $('sheet').className = ''; }
+
+function call(c, number) {
+  api('/api/call?n=' + encodeURIComponent(number) + '&name=' + encodeURIComponent(c.name), function (d) {
+    if (!d) { toast('اتصال به آیفون برقرار نیست'); return; }
+    toast(d.notice || ('در حال شماره‌گیری ' + c.name + ' روی آیفون… (روی آیفون «Call» را تأیید کنید)'));
+  });
+}
+
+// ---------- Navigation + mirror ----------
+function nav(app) {
+  $('dest').blur();
+  api('/api/nav?app=' + app + '&q=' + encodeURIComponent($('dest').value), function (d) {
+    if (!d) { toast('اتصال به آیفون برقرار نیست'); return; }
+    toast(d.notice || 'نقشه روی آیفون باز شد');
+  });
+}
+
+var mirrorRunning = false;
+var mirrorImg = $('mirror');
+
+function mirrorLoop() {
+  if (current !== 'nav') { mirrorRunning = false; return; }
+  mirrorRunning = true;
+  mirrorImg.src = 'http://' + location.hostname + ':8081/frame.jpg?t=' + Date.now();
+}
+mirrorImg.onload = function () {
+  $('mHint').style.display = 'none';
+  setTimeout(mirrorLoop, 20);
+};
+mirrorImg.onerror = function () {
+  $('mHint').style.display = 'block';
+  setTimeout(mirrorLoop, 2000);
+};
+
+var lastTap = 0;
+$('mirrorBox').addEventListener('touchend', function (e) {
+  var now = Date.now();
+  if (now - lastTap < 350) {
+    document.body.className = document.body.className === 'full' ? '' : 'full';
+    e.preventDefault();
+    lastTap = 0;
+  } else {
+    lastTap = now;
+  }
+}, false);
+
+// ---------- Start ----------
+showTab('music');
+pollMusic();
+</script>
+</body>
+</html>
