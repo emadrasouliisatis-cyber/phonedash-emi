@@ -35,35 +35,24 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tee phone-build.log | grep -E "error:|BUILD" || true
           test -d build/Release-iphoneos/PhoneDash.app
+          test -f build/Release-iphoneos/PhoneDash.app/dashboard.html
 
-      - name: Build iPad app
-        run: |
-          set -o pipefail
-          xcodebuild -project PhoneDash.xcodeproj -target PadDash \
-            -configuration Release -sdk iphoneos \
-            SYMROOT="$PWD/build" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee pad-build.log | grep -E "error:|BUILD" || true
-          test -d build/Release-iphoneos/PadDash.app
-
-      - name: Package IPA files
+      - name: Package IPA
         run: |
           mkdir -p out
-          for APP in PhoneDash PadDash; do
-            rm -rf Payload
-            mkdir Payload
-            cp -R "build/Release-iphoneos/$APP.app" Payload/
-            zip -qry "out/$APP.ipa" Payload
-          done
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/Release-iphoneos/PhoneDash.app Payload/
+          zip -qry out/PhoneDash.ipa Payload
           ls -la out
 
-      - name: Upload IPA files
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: PhoneDash-IPAs
+          name: PhoneDash-IPA
           path: PhoneDash/out/*.ipa
 
-      - name: Upload build logs
+      - name: Upload build log
         if: failure()
         uses: actions/upload-artifact@v4
         with:
