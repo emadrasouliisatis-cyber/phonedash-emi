@@ -61,6 +61,18 @@ final class SampleHandler: RPBroadcastSampleHandler {
            let o = CGImagePropertyOrientation(rawValue: n.uint32Value) {
             orientation = o
         }
+        // ReplayKit reports how the phone is held. iPhone apps never turn upside down,
+        // so "upside down" (for example the phone lying on a table) must not rotate the picture.
+        switch orientation {
+        case .down, .downMirrored, .upMirrored:
+            orientation = .up
+        case .leftMirrored:
+            orientation = .left
+        case .rightMirrored:
+            orientation = .right
+        default:
+            break
+        }
 
         var image = CIImage(cvPixelBuffer: pixelBuffer).oriented(orientation)
         let extent = image.extent
